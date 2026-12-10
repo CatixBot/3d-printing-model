@@ -9,7 +9,8 @@ servo actuators.
 
 Early prototype. CAD sources use Autodesk Fusion 360. The ROS 2 Jazzy package
 lets you view the model in RViz, a 3D viewer, and move its eight joints with sliders.
-The preview does not simulate motors or forces.
+The RViz preview does not simulate motors or forces. Gazebo also runs the free
+robot on a flat surface.
 
 ## Files
 
@@ -17,7 +18,7 @@ The preview does not simulate motors or forces.
 | --- | --- |
 | [cad/catixbot-assembly.f3z](cad/catixbot-assembly.f3z) | Mechanical assembly with linked part designs |
 | [cad/catixbot-gazebo-reference.f3d](cad/catixbot-gazebo-reference.f3d) | Separate CAD project for Gazebo |
-| [simulation/](simulation/) | Robot model and files for viewing it in RViz |
+| [simulation/](simulation/) | Robot model, RViz viewer and Gazebo simulation |
 | [Leg assembly illustration](docs/images/leg_assembly.png) | Exploded assembly view |
 
 ## Usage
@@ -29,7 +30,8 @@ The preview does not simulate motors or forces.
   a mesh viewer to inspect the shapes of individual parts.
 - **ROS assets:** `simulation/` is the `catixbot_description` ROS 2 package.
   Its `urdf/` directory describes the parts and joints, `meshes/` stores their
-  3D shapes, `launch/` starts the viewer, and `rviz/` stores the viewing settings.
+  3D shapes, `launch/` starts the viewer or simulator, `rviz/` stores the viewing
+  settings, and `worlds/` defines the ground and lighting in Gazebo.
 
 ### ROS 2 model preview
 
@@ -55,6 +57,19 @@ original assembly pose.
 Movement is currently limited to **±0.05 radians (about ±2.9°)** for initial
 checks without parts intersecting. The real servos' range has not been measured.
 Press `Ctrl+C` in the launching terminal to close the preview.
+
+### Physics simulation
+
+Gazebo simulates gravity and contact with the ground. The robot's body is free
+to move and tilt. After building the model above, run from `docker-compose`:
+
+```bash
+./run.sh dev ros2 launch catixbot_description gazebo.launch.py
+```
+
+The robot appears just above the ground and settles onto it. Its joints are
+currently passive: motor commands are not connected in Gazebo yet.
+Press `Ctrl+C` in the terminal to stop the simulation.
 
 ## License
 

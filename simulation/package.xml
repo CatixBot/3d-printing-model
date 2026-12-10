@@ -2,7 +2,7 @@
 <package format="3">
   <name>catixbot_description</name>
   <version>0.1.0</version>
-  <description>CatixBot geometry and ROS 2 model preview.</description>
+  <description>CatixBot geometry, ROS 2 model preview and Gazebo simulation.</description>
   <maintainer email="catixbot@users.noreply.github.com">CatixBot contributors</maintainer>
   <license>MIT</license>
   <url type="repository">https://github.com/CatixBot/3d-printing-model</url>
@@ -15,8 +15,14 @@
   <exec_depend>joint_state_publisher_gui</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>xacro</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>python3-numpy</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>gz_transport_vendor</test_depend>
+  <test_depend>gz_msgs_vendor</test_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

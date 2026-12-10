@@ -8,7 +8,8 @@ servo actuators.
 ## Status
 
 Early prototype. CAD sources use Autodesk Fusion 360. The ROS 2 Jazzy package
-provides an RViz preview with sliders for eight joints.
+lets you view the model in RViz, a 3D viewer, and move its eight joints with sliders.
+The preview does not simulate motors or forces.
 
 ## Files
 
@@ -16,7 +17,7 @@ provides an RViz preview with sliders for eight joints.
 | --- | --- |
 | [cad/catixbot-assembly.f3z](cad/catixbot-assembly.f3z) | Mechanical assembly with linked part designs |
 | [cad/catixbot-gazebo-reference.f3d](cad/catixbot-gazebo-reference.f3d) | Separate CAD project for Gazebo |
-| [simulation/](simulation/) | ROS 2 package: Xacro geometry, STL meshes and RViz preview |
+| [simulation/](simulation/) | Robot model and files for viewing it in RViz |
 | [Leg assembly illustration](docs/images/leg_assembly.png) | Exploded assembly view |
 
 ## Usage
@@ -25,33 +26,35 @@ provides an RViz preview with sliders for eight joints.
   retaining its linked designs.
 - **Simulation CAD:** upload/open `cad/catixbot-gazebo-reference.f3d` in Fusion.
 - **Meshes:** open STL files from `simulation/meshes/` in
-  a mesh viewer. The Xacro applies a scale of `0.001` to obtain metres.
+  a mesh viewer to inspect the shapes of individual parts.
 - **ROS assets:** `simulation/` is the `catixbot_description` ROS 2 package.
-  `urdf/` describes the robot, `meshes/` contains its shapes, `launch/` starts
-  the preview, and `rviz/` contains the viewing configuration.
+  Its `urdf/` directory describes the parts and joints, `meshes/` stores their
+  3D shapes, `launch/` starts the viewer, and `rviz/` stores the viewing settings.
 
 ### ROS 2 model preview
 
-Use the [development container](https://github.com/CatixBot/docker-compose#on-your-workstation)
-from a terminal on a Linux desktop with X11 or XWayland. In the `docker-compose`
-directory on your workstation, build the model:
+Prepare the [development container](https://github.com/CatixBot/docker-compose#on-your-workstation)
+on your Linux desktop. Open a terminal in the `docker-compose` directory and
+build the model so that ROS 2 can find its files:
 
 ```bash
 ./run.sh dev colcon build --packages-select catixbot_description
 ```
 
-Then start the preview in a new container, which loads the built package automatically:
+Open the preview:
 
 ```bash
 ./run.sh dev ros2 launch catixbot_description display.launch.py
 ```
 
-RViz displays the robot. Move a slider to inspect a joint. This preview generates joint
-states without simulating motors, forces or physical limits. Press `Ctrl+C`
-in the launching terminal to stop it.
+Two windows open: RViz shows the robot, and Joint State Publisher contains
+sliders for moving its joints. `Rev5`–`Rev8` move the upper leg sections;
+`Rev9`–`Rev12` move the lower sections. All sliders start at zero, showing the
+original assembly pose.
 
-To publish the zero pose without opening windows, use
-`./run.sh dev ros2 launch catixbot_description display.launch.py gui:=false rviz:=false`.
+Movement is currently limited to **±0.05 radians (about ±2.9°)** for initial
+checks without parts intersecting. The real servos' range has not been measured.
+Press `Ctrl+C` in the launching terminal to close the preview.
 
 ## License
 

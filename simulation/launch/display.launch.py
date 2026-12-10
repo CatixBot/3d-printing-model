@@ -16,6 +16,7 @@ def generate_launch_description():
     share = Path(get_package_share_directory('catixbot_description'))
     robot_description = xacro.process_file(str(share / 'urdf/catixbot.xacro')).toxml()
     gui = LaunchConfiguration('gui')
+    zero_positions = {'zeros': {f'Rev{i}': 0.0 for i in range(5, 13)}}
 
     return LaunchDescription([
         DeclareLaunchArgument(
@@ -30,10 +31,11 @@ def generate_launch_description():
             output='screen'),
         Node(
             package='joint_state_publisher_gui',
-            executable='joint_state_publisher_gui', condition=IfCondition(gui)),
+            executable='joint_state_publisher_gui', parameters=[zero_positions],
+            condition=IfCondition(gui)),
         Node(
             package='joint_state_publisher', executable='joint_state_publisher',
-            condition=UnlessCondition(gui)),
+            parameters=[zero_positions], condition=UnlessCondition(gui)),
         Node(
             package='rviz2', executable='rviz2',
             arguments=['-d', str(share / 'rviz/catixbot.rviz')],

@@ -1,4 +1,4 @@
-"""Exercise the free robot, local meshes, gravity and ROS clock without a GUI."""
+"""Exercise free-body physics, controller startup and Gazebo joint feedback."""
 
 import math
 import os
@@ -12,6 +12,12 @@ from rclpy.context import Context
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import qos_profile_sensor_data
 from rosgraph_msgs.msg import Clock
+from control_msgs.action import FollowJointTrajectory
+from controller_manager_msgs.srv import ListControllers, ListHardwareInterfaces
+from rclpy.action import ActionClient
+from sensor_msgs.msg import JointState
+from tf2_msgs.msg import TFMessage
+from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 
 def test_free_robot_physics(tmp_path, monkeypatch):
@@ -52,6 +58,54 @@ def test_free_robot_physics(tmp_path, monkeypatch):
     executor = SingleThreadedExecutor(context=context)
     executor.add_node(observer)
     clocks = []
+    states = []
+    transforms = {}
+    observer.create_subscription(JointState, '/joint_states', states.append,
+                                 qos_profile_sensor_data)
+
+    def receive_tf(message):
+        transforms.update({t.child_frame_id: t for t in message.transforms})
+
+    observer.create_subscription(TFMessage, '/tf', receive_tf, 10)
+    publisher = observer.create_publisher(JointTrajectory,
+                                         '/joint_controller/joint_trajectory', 10)
+    action = ActionClient(observer, FollowJointTrajectory,
+                          '/joint_controller/follow_joint_trajectory')
+    list_controllers = observer.create_client(ListControllers,
+                                              '/controller_manager/list_controllers')
+    list_interfaces = observer.create_client(ListHardwareInterfaces,
+                                             '/controller_manager/list_hardware_interfaces')
+
+    def wait_for(predicate, timeout=20):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            assert process.poll() is None, log_path.read_text()
+            executor.spin_once(timeout_sec=.05)
+            if predicate():
+                return
+        raise AssertionError(
+            'Timed out waiting for simulation feedback; latest state: ' +
+            str(states[-1] if states else None) + '\n' + log_path.read_text())
+
+    def complete(future):
+        wait_for(future.done)
+        return future.result()
+
+    def trajectory(names, positions):
+        message = JointTrajectory()
+        message.joint_names = names
+        point = JointTrajectoryPoint()
+        point.positions = positions
+        point.time_from_start.sec = 1
+        message.points = [point]
+        return message
+
+    def reached(targets):
+        if not states:
+            return False
+        positions = dict(zip(states[-1].name, states[-1].position))
+        return all(abs(positions.get(name, 100) - value) < .003
+                   for name, value in targets.items())
     observer.create_subscription(
         Clock, '/clock', lambda m: clocks.append(m.clock.sec + m.clock.nanosec * 1e-9),
         qos_profile_sensor_data)
@@ -75,13 +129,63 @@ def test_free_robot_physics(tmp_path, monkeypatch):
             # Spawned at 10 cm; the body must fall and settle on the local floor.
             assert max(p[3] for p in poses[:10]) > .09, poses[:10]
             assert .055 < poses[-1][3] < .085, poses[-1]
-            assert max(p[4] for p in poses) > .005, 'Joints appear to be fixed'
+            assert abs(poses[-1][4]) < .003, 'Actuators did not hold the initial pose'
             assert all(abs(p[1]) < .2 and abs(p[2]) < .2 and 0 < p[3] < .15 for p in poses)
             tail = [p for p in poses if p[0] >= poses[-1][0] - 3]
             for axis in (1, 2, 3):
                 assert max(p[axis] for p in tail) - min(p[axis] for p in tail) < .002
             assert not {'joint_state_publisher', 'joint_state_publisher_gui'} & set(
                 observer.get_node_names())
+            wait_for(lambda: list_controllers.service_is_ready())
+            controllers = complete(list_controllers.call_async(ListControllers.Request()))
+            assert {c.name: c.state for c in controllers.controller} == {
+                'joint_state_broadcaster': 'active', 'joint_controller': 'active'}
+            interfaces = complete(list_interfaces.call_async(ListHardwareInterfaces.Request()))
+            names = [f'Rev{i}' for i in range(5, 13)]
+            assert {i.name for i in interfaces.command_interfaces
+                    if i.is_available and i.is_claimed} == {n + '/position' for n in names}
+            assert {i.name for i in interfaces.state_interfaces if i.is_available} == {
+                n + '/' + interface for n in names for interface in ('position', 'velocity', 'effort')}
+            wait_for(lambda: states and publisher.get_subscription_count() > 0)
+            assert len(observer.get_publishers_info_by_topic('/joint_states')) == 1
+            assert observer.get_node_names().count('controller_manager') == 1
+            assert set(states[-1].name) == set(names)
+            assert all(len(values) == 8 for values in
+                       (states[-1].position, states[-1].velocity, states[-1].effort))
+            assert all(math.isfinite(v) for m in states
+                       for v in [*m.position, *m.velocity, *m.effort])
+
+            # A partial topic command must move the physical joint, not just echo a target.
+            publisher.publish(trajectory(['Rev5'], [.035]))
+            wait_for(lambda: reached({'Rev5': .035}))
+            wait_for(lambda: abs(poses[-1][4] - .035) < .004)
+            wait_for(lambda: 'forearm_2_1' in transforms and abs(
+                2 * math.atan2(transforms['forearm_2_1'].transform.rotation.z,
+                               transforms['forearm_2_1'].transform.rotation.w) - .035) < .003)
+
+            # Partial multi-joint action goals use the same physical interfaces.
+            wait_for(action.server_is_ready)
+            goal = FollowJointTrajectory.Goal()
+            goal.trajectory = trajectory(['Rev5', 'Rev6', 'Rev9'], [-.025, .025, -.02])
+            handle = complete(action.send_goal_async(goal))
+            assert handle.accepted
+            result = complete(handle.get_result_async())
+            assert result.result.error_code == FollowJointTrajectory.Result.SUCCESSFUL
+            wait_for(lambda: reached({'Rev5': -.025, 'Rev6': .025, 'Rev9': -.02}))
+            wait_for(lambda: abs(poses[-1][4] - .025) < .004)
+
+            # Exercise every actuator, including all four lower joints under load.
+            targets = dict(zip(names, [.02, -.02, .02, -.02, .015, -.015, .015, -.015]))
+            goal.trajectory = trajectory(names, list(targets.values()))
+            handle = complete(action.send_goal_async(goal))
+            assert handle.accepted
+            result = complete(handle.get_result_async())
+            assert result.result.error_code == FollowJointTrajectory.Result.SUCCESSFUL
+            wait_for(lambda: reached(targets))
+            wait_for(lambda: abs(poses[-1][4] - .02) < .004)
+            assert not errors
+            assert all(abs(p[1]) < .2 and abs(p[2]) < .2 and 0 < p[3] < .15 for p in poses)
+            assert all(math.isfinite(v) for m in states for v in [*m.position, *m.velocity, *m.effort])
         finally:
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGINT)

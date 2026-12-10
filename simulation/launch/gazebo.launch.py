@@ -15,15 +15,17 @@ from launch_ros.parameter_descriptions import ParameterValue
 import xacro
 
 
-def _spawn_finished(event, context):
-    if event.returncode != 0:
-        raise RuntimeError(f'CatixBot could not be spawned (exit {event.returncode}).')
+def _require_success(event, context):
+    if event.returncode != 0 and not context.is_shutdown:
+        raise RuntimeError(f'Simulation startup failed (exit {event.returncode}).')
     return []
 
 
 def _start(context):
     share = Path(get_package_share_directory('catixbot_description'))
-    description = xacro.process_file(str(share / 'urdf/catixbot.xacro')).toxml()
+    description = xacro.process_file(
+        str(share / 'urdf/catixbot.xacro'),
+        mappings={'use_ros2_control': 'true'}).toxml()
     command = ['gz', 'sim', '-r', '-v', '3', str(share / 'worlds/flat_ground.sdf')]
     if LaunchConfiguration('gui').perform(context) == 'false':
         command.append('-s')
@@ -34,6 +36,16 @@ def _start(context):
         arguments=['-world', 'catixbot', '-topic', 'robot_description',
                    '-name', 'catixbot', '-allow_renaming', 'false', '-z', '0.1'],
         parameters=[{'use_sim_time': True}])
+    controllers = Node(
+        package='controller_manager', executable='spawner', output='screen',
+        arguments=['joint_state_broadcaster', 'joint_controller',
+                   '--controller-manager', '/controller_manager',
+                   '--controller-manager-timeout', '60', '--switch-timeout', '30'])
+
+    def after_spawn(event, context):
+        _require_success(event, context)
+        return [controllers]
+
     clock = '/world/catixbot/clock'
     resources = os.pathsep.join(filter(None, [
         str(share.parent), os.environ.get('GZ_SIM_RESOURCE_PATH', '')]))
@@ -42,7 +54,9 @@ def _start(context):
         RegisterEventHandler(OnProcessExit(
             target_action=gazebo,
             on_exit=[EmitEvent(event=Shutdown(reason='Gazebo exited.'))])),
-        RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=_spawn_finished)),
+        RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=after_spawn)),
+        RegisterEventHandler(OnProcessExit(
+            target_action=controllers, on_exit=_require_success)),
         gazebo,
         Node(
             package='robot_state_publisher', executable='robot_state_publisher',

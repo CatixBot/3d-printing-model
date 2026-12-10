@@ -125,7 +125,7 @@ def test_axes_limits_and_circular_seats(name):
     np.testing.assert_allclose(frame[:3, :3] @ vector(joint.find('axis').get('xyz')),
                                [0, -sign, 0], atol=1e-10)
     limit = {k: float(v) for k, v in joint.find('limit').attrib.items()}
-    assert limit == {'lower': -.05, 'upper': .05, 'effort': .1, 'velocity': .5}
+    assert limit == {'lower': -.05, 'upper': .05, 'effort': .5, 'velocity': .5}
     # The joint line must pass through the actual 5 mm circular seat in the STL.
     points = vertices(LINKS[child])
     radii = np.linalg.norm(points[:, :2] - [x, -.0255], axis=1)

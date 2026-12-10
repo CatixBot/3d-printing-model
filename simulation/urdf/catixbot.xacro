@@ -3,10 +3,17 @@
 
 <!-- Bench constraints, not measured MG90S or mechanical limits.
      +/-0.15 rad produces shoulder/forearm intersections; +/-0.05 rad was
-     checked on the STL geometry. Velocity and effort are bench settings. -->
+     checked on the STL geometry. Velocity and effort are simulation settings,
+     not servo ratings. -->
 <xacro:property name="bench_angle_limit" value="0.05"/>
 <xacro:property name="bench_velocity_limit" value="0.5"/>
-<xacro:property name="bench_effort_limit" value="0.1"/>
+<!-- 0.1 Nm could not track a lower-joint command with the body on the floor. -->
+<xacro:property name="bench_effort_limit" value="0.5"/>
+
+<xacro:arg name="use_ros2_control" default="false"/>
+<xacro:if value="$(arg use_ros2_control)">
+  <xacro:include filename="catixbot.ros2_control.xacro"/>
+</xacro:if>
 
 <material name="silver">
   <color rgba="0.700 0.700 0.700 1.000"/>

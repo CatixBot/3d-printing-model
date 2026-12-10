@@ -10,7 +10,7 @@ servo actuators.
 Early prototype. CAD sources use Autodesk Fusion 360. The ROS 2 Jazzy package
 lets you view the model in RViz, a 3D viewer, and move its eight joints with sliders.
 The RViz preview does not simulate motors or forces. Gazebo also runs the free
-robot on a flat surface.
+robot on a flat surface and accepts joint angle commands.
 
 ## Files
 
@@ -31,7 +31,8 @@ robot on a flat surface.
 - **ROS assets:** `simulation/` is the `catixbot_description` ROS 2 package.
   Its `urdf/` directory describes the parts and joints, `meshes/` stores their
   3D shapes, `launch/` starts the viewer or simulator, `rviz/` stores the viewing
-  settings, and `worlds/` defines the ground and lighting in Gazebo.
+  settings, `worlds/` defines the ground and lighting in Gazebo, and `config/`
+  sets up joint control.
 
 ### ROS 2 model preview
 
@@ -67,9 +68,25 @@ to move and tilt. After building the model above, run from `docker-compose`:
 ./run.sh dev ros2 launch catixbot_description gazebo.launch.py
 ```
 
-The robot appears just above the ground and settles onto it. Its joints are
-currently passive: motor commands are not connected in Gazebo yet.
-Press `Ctrl+C` in the terminal to stop the simulation.
+The robot appears just above the ground and settles onto it, holding its joints
+at zero. Control starts automatically. In a second terminal in `docker-compose`,
+send a command to move `Rev5` to 0.03 radians (about 1.7°) over one second:
+
+```bash
+./run.sh dev ros2 topic pub --once /joint_controller/joint_trajectory \
+  trajectory_msgs/msg/JointTrajectory \
+  "{joint_names: [Rev5], points: [{positions: [0.03], time_from_start: {sec: 1}}]}"
+```
+
+Watch the leg move in Gazebo. Replace `0.03` with `0.0` to return it to zero.
+Use angles within **±0.05 radians**. To read the actual joint positions and
+velocities from the simulator:
+
+```bash
+./run.sh dev ros2 topic echo --once /joint_states
+```
+
+Press `Ctrl+C` in the launching terminal to stop the simulation.
 
 ## License
 

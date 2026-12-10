@@ -1,9 +1,10 @@
 <?xml version="1.0" ?>
-<robot name="forGazebo" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<robot name="catixbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-<xacro:include filename="$(find catixbot_description)/urdf/materials.xacro" />
-<xacro:include filename="$(find catixbot_description)/urdf/catixbot.transmissions.xacro" />
-<xacro:include filename="$(find catixbot_description)/urdf/catixbot.gazebo.xacro" />
+<material name="silver">
+  <color rgba="0.700 0.700 0.700 1.000"/>
+</material>
+
 <link name="base_link">
   <inertial>
     <origin rpy="0 0 0" xyz="3.9676701090757524e-15 -0.012514724371721552 4.408544257011415e-18"/>

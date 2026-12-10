@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <robot name="forGazebo" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-<xacro:include filename="$(find forGazebo_description)/urdf/materials.xacro" />
-<xacro:include filename="$(find forGazebo_description)/urdf/forGazebo.trans" />
-<xacro:include filename="$(find forGazebo_description)/urdf/forGazebo.gazebo" />
+<xacro:include filename="$(find catixbot_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find catixbot_description)/urdf/catixbot.transmissions.xacro" />
+<xacro:include filename="$(find catixbot_description)/urdf/catixbot.gazebo.xacro" />
 <link name="base_link">
   <inertial>
     <origin rpy="0 0 0" xyz="3.9676701090757524e-15 -0.012514724371721552 4.408544257011415e-18"/>
@@ -13,14 +13,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0 0 0"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0 0 0"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -34,14 +34,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.0825 0.0064 0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.0825 0.0064 0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -55,14 +55,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.0825 0.0064 -0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.0825 0.0064 -0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -76,14 +76,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.0825 0.0064 0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.0825 0.0064 0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -97,14 +97,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.0825 0.0064 -0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.0825 0.0064 -0.0235"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/shoulder_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/shoulder_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -118,14 +118,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.143 -0.031234 -0.014813"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.143 -0.031234 -0.014813"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -139,14 +139,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.112 0.051 -0.0136"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.112 0.051 -0.0136"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -160,14 +160,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.11 0.051 0.0236"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.11 0.051 0.0236"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -181,14 +181,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.085 0.051 0.0136"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.085 0.051 0.0136"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/forearm_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/forearm_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -202,14 +202,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.017758 0.051 -0.04771"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.017758 0.051 -0.04771"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -223,14 +223,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.007153 0.065578 -0.050423"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.007153 0.065578 -0.050423"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -244,14 +244,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.094 0.109139 0.058744"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.094 0.109139 0.058744"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -265,14 +265,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.027 0.084794 0.050414"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.027 0.084794 0.050414"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/leg_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/leg_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -286,14 +286,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.0825 0.0255 -0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.0825 0.0255 -0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_4_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_4_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -307,14 +307,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="0.0825 0.0255 0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="0.0825 0.0255 0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_3_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_3_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -328,14 +328,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.0825 0.0255 -0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.0825 0.0255 -0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_1_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_1_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>
@@ -349,14 +349,14 @@
   <visual>
     <origin rpy="0 0 0" xyz="-0.0825 0.0255 0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
     <material name="silver"/>
   </visual>
   <collision>
     <origin rpy="0 0 0" xyz="-0.0825 0.0255 0.05105"/>
     <geometry>
-      <mesh filename="package://forGazebo_description/meshes/cover_2_1.stl" scale="0.001 0.001 0.001"/>
+      <mesh filename="package://catixbot_description/meshes/cover_2_1.stl" scale="0.001 0.001 0.001"/>
     </geometry>
   </collision>
 </link>

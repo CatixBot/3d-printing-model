@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>forGazebo_description</name>
+  <name>catixbot_description</name>
   <version>0.0.0</version>
-<description>The forGazebo_description package</description>
+<description>The catixbot_description package</description>
 
   <!-- One maintainer tag required, multiple allowed, one person per tag -->
   <!-- Example:  -->

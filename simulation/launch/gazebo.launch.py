@@ -23,6 +23,7 @@ def _require_success(event, context):
 
 def _start(context):
     share = Path(get_package_share_directory('catixbot_description'))
+    servo_config = str(Path(get_package_share_directory('servo_node')) / 'config/servos.yaml')
     description = xacro.process_file(
         str(share / 'urdf/catixbot.xacro'),
         mappings={'use_ros2_control': 'true'}).toxml()
@@ -38,13 +39,18 @@ def _start(context):
         parameters=[{'use_sim_time': True}])
     controllers = Node(
         package='controller_manager', executable='spawner', output='screen',
-        arguments=['joint_state_broadcaster', 'joint_controller',
+        arguments=['joint_state_broadcaster', 'simulation_joint_controller',
                    '--controller-manager', '/controller_manager',
                    '--controller-manager-timeout', '60', '--switch-timeout', '30'])
 
     def after_spawn(event, context):
         _require_success(event, context)
         return [controllers]
+
+    def after_controllers(event, context):
+        _require_success(event, context)
+        return [Node(package='servo_node', executable='ServoNode',
+                     parameters=[servo_config, {'use_sim_time': True}], output='screen')]
 
     clock = '/world/catixbot/clock'
     resources = os.pathsep.join(filter(None, [
@@ -56,7 +62,7 @@ def _start(context):
             on_exit=[EmitEvent(event=Shutdown(reason='Gazebo exited.'))])),
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=after_spawn)),
         RegisterEventHandler(OnProcessExit(
-            target_action=controllers, on_exit=_require_success)),
+            target_action=controllers, on_exit=after_controllers)),
         gazebo,
         Node(
             package='robot_state_publisher', executable='robot_state_publisher',

@@ -14,21 +14,21 @@
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
-    <xacro:controlled_joint name="Rev5"/>
-    <xacro:controlled_joint name="Rev6"/>
-    <xacro:controlled_joint name="Rev7"/>
-    <xacro:controlled_joint name="Rev8"/>
-    <xacro:controlled_joint name="Rev9"/>
-    <xacro:controlled_joint name="Rev10"/>
-    <xacro:controlled_joint name="Rev11"/>
-    <xacro:controlled_joint name="Rev12"/>
+    <xacro:controlled_joint name="rear_right_hip_joint"/>
+    <xacro:controlled_joint name="front_right_hip_joint"/>
+    <xacro:controlled_joint name="front_left_hip_joint"/>
+    <xacro:controlled_joint name="rear_left_hip_joint"/>
+    <xacro:controlled_joint name="front_left_knee_joint"/>
+    <xacro:controlled_joint name="rear_left_knee_joint"/>
+    <xacro:controlled_joint name="rear_right_knee_joint"/>
+    <xacro:controlled_joint name="front_right_knee_joint"/>
   </ros2_control>
   <gazebo>
     <plugin filename="libgz_ros2_control-system.so"
             name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-      <!-- Position error produces a velocity command; stronger tracking under floor contact. -->
-      <position_proportional_gain>0.5</position_proportional_gain>
-      <parameters>$(find catixbot_description)/config/controllers.yaml</parameters>
+      <!-- Position error produces a velocity command; avoid aggressive contact corrections. -->
+      <position_proportional_gain>0.1</position_proportional_gain>
+      <parameters>$(find servo_node)/config/controllers.yaml</parameters>
     </plugin>
   </gazebo>
 </robot>

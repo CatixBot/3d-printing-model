@@ -20,6 +20,7 @@
   <exec_depend>rosgraph_msgs</exec_depend>
   <exec_depend>gz_ros2_control</exec_depend>
   <exec_depend>controller_manager</exec_depend>
+  <exec_depend>servo_node</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>joint_trajectory_controller</exec_depend>
   <test_depend>controller_manager_msgs</test_depend>

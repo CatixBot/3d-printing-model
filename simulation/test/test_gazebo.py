@@ -12,9 +12,7 @@ from rclpy.context import Context
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import qos_profile_sensor_data
 from rosgraph_msgs.msg import Clock
-from control_msgs.action import FollowJointTrajectory
 from controller_manager_msgs.srv import ListControllers, ListHardwareInterfaces
-from rclpy.action import ActionClient
 from sensor_msgs.msg import JointState
 from tf2_msgs.msg import TFMessage
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
@@ -42,7 +40,7 @@ def test_free_robot_physics(tmp_path, monkeypatch):
             if not all(math.isfinite(value) for value in values):
                 errors.append(pose.name)
         stamp = message.header.stamp.sec + message.header.stamp.nsec * 1e-9
-        hip = next((p for p in message.pose if p.name == 'forearm_2_1'), None)
+        hip = next((p for p in message.pose if p.name == 'rear_right_upper_leg_link'), None)
         angle = 0
         if hip is not None:
             # CAD-to-ROS zero orientation is a +90-degree roll.
@@ -68,9 +66,7 @@ def test_free_robot_physics(tmp_path, monkeypatch):
 
     observer.create_subscription(TFMessage, '/tf', receive_tf, 10)
     publisher = observer.create_publisher(JointTrajectory,
-                                         '/joint_controller/joint_trajectory', 10)
-    action = ActionClient(observer, FollowJointTrajectory,
-                          '/joint_controller/follow_joint_trajectory')
+                                         '/servo_control/joint_trajectory', 10)
     list_controllers = observer.create_client(ListControllers,
                                               '/controller_manager/list_controllers')
     list_interfaces = observer.create_client(ListHardwareInterfaces,
@@ -139,9 +135,9 @@ def test_free_robot_physics(tmp_path, monkeypatch):
             wait_for(lambda: list_controllers.service_is_ready())
             controllers = complete(list_controllers.call_async(ListControllers.Request()))
             assert {c.name: c.state for c in controllers.controller} == {
-                'joint_state_broadcaster': 'active', 'joint_controller': 'active'}
+                'joint_state_broadcaster': 'active', 'simulation_joint_controller': 'active'}
             interfaces = complete(list_interfaces.call_async(ListHardwareInterfaces.Request()))
-            names = [f'Rev{i}' for i in range(5, 13)]
+            names = ['front_left_hip_joint', 'front_left_knee_joint', 'front_right_hip_joint', 'front_right_knee_joint', 'rear_right_hip_joint', 'rear_right_knee_joint', 'rear_left_hip_joint', 'rear_left_knee_joint']
             assert {i.name for i in interfaces.command_interfaces
                     if i.is_available and i.is_claimed} == {n + '/position' for n in names}
             assert {i.name for i in interfaces.state_interfaces if i.is_available} == {
@@ -156,31 +152,23 @@ def test_free_robot_physics(tmp_path, monkeypatch):
                        for v in [*m.position, *m.velocity, *m.effort])
 
             # A partial topic command must move the physical joint, not just echo a target.
-            publisher.publish(trajectory(['Rev5'], [.035]))
-            wait_for(lambda: reached({'Rev5': .035}))
+            publisher.publish(trajectory(['rear_right_hip_joint'], [.035]))
+            wait_for(lambda: reached({'rear_right_hip_joint': .035}))
             wait_for(lambda: abs(poses[-1][4] - .035) < .004)
-            wait_for(lambda: 'forearm_2_1' in transforms and abs(
-                2 * math.atan2(transforms['forearm_2_1'].transform.rotation.z,
-                               transforms['forearm_2_1'].transform.rotation.w) - .035) < .003)
+            wait_for(lambda: 'rear_right_upper_leg_link' in transforms and abs(
+                2 * math.atan2(transforms['rear_right_upper_leg_link'].transform.rotation.z,
+                               transforms['rear_right_upper_leg_link'].transform.rotation.w) - .035) < .003)
 
-            # Partial multi-joint action goals use the same physical interfaces.
-            wait_for(action.server_is_ready)
-            goal = FollowJointTrajectory.Goal()
-            goal.trajectory = trajectory(['Rev5', 'Rev6', 'Rev9'], [-.025, .025, -.02])
-            handle = complete(action.send_goal_async(goal))
-            assert handle.accepted
-            result = complete(handle.get_result_async())
-            assert result.result.error_code == FollowJointTrajectory.Result.SUCCESSFUL
-            wait_for(lambda: reached({'Rev5': -.025, 'Rev6': .025, 'Rev9': -.02}))
+            # The public servo command reaches the private simulation controller.
+            publisher.publish(trajectory(
+                ['rear_right_hip_joint', 'front_right_hip_joint', 'front_left_knee_joint'],
+                [-.025, .025, -.02]))
+            wait_for(lambda: reached({'rear_right_hip_joint': -.025,
+                                      'front_right_hip_joint': .025,
+                                      'front_left_knee_joint': -.02}))
             wait_for(lambda: abs(poses[-1][4] - .025) < .004)
-
-            # Exercise every actuator, including all four lower joints under load.
-            targets = dict(zip(names, [.02, -.02, .02, -.02, .015, -.015, .015, -.015]))
-            goal.trajectory = trajectory(names, list(targets.values()))
-            handle = complete(action.send_goal_async(goal))
-            assert handle.accepted
-            result = complete(handle.get_result_async())
-            assert result.result.error_code == FollowJointTrajectory.Result.SUCCESSFUL
+            targets = dict(zip(names, [.02, .015, -.02, -.015, .02, .015, -.02, -.015]))
+            publisher.publish(trajectory(names, list(targets.values())))
             wait_for(lambda: reached(targets))
             wait_for(lambda: abs(poses[-1][4] - .02) < .004)
             assert not errors

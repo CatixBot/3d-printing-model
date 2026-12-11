@@ -16,7 +16,7 @@ def generate_launch_description():
     share = Path(get_package_share_directory('catixbot_description'))
     robot_description = xacro.process_file(str(share / 'urdf/catixbot.xacro')).toxml()
     gui = LaunchConfiguration('gui')
-    zero_positions = {'zeros': {f'Rev{i}': 0.0 for i in range(5, 13)}}
+    zero_positions = {'zeros': {'front_left_hip_joint': 0.0, 'front_left_knee_joint': 0.0, 'front_right_hip_joint': 0.0, 'front_right_knee_joint': 0.0, 'rear_right_hip_joint': 0.0, 'rear_right_knee_joint': 0.0, 'rear_left_hip_joint': 0.0, 'rear_left_knee_joint': 0.0}}
 
     return LaunchDescription([
         DeclareLaunchArgument(

@@ -16,10 +16,10 @@ LINKS = {link.get('name'): link for link in MODEL.findall('link')}
 JOINTS = {joint.get('name'): joint for joint in MODEL.findall('joint')}
 # CAD coordinates of the circular seats, in metres; the sign is the CAD Z axis.
 SEATS = {
-    'Rev5': (-0.0825, 0.04005, 1), 'Rev6': (0.0825, 0.04005, 1),
-    'Rev7': (0.0825, -0.04005, -1), 'Rev8': (-0.0825, -0.04005, -1),
-    'Rev9': (0.0335, -0.04005, 1), 'Rev10': (-0.0335, -0.04005, 1),
-    'Rev11': (-0.0335, 0.04005, -1), 'Rev12': (0.0335, 0.04005, -1),
+    'rear_right_hip_joint': (-0.0825, 0.04005, 1), 'front_right_hip_joint': (0.0825, 0.04005, 1),
+    'front_left_hip_joint': (0.0825, -0.04005, -1), 'rear_left_hip_joint': (-0.0825, -0.04005, -1),
+    'front_left_knee_joint': (0.0335, -0.04005, 1), 'rear_left_knee_joint': (-0.0335, -0.04005, 1),
+    'rear_right_knee_joint': (-0.0335, 0.04005, -1), 'front_right_knee_joint': (0.0335, 0.04005, -1),
 }
 CAD_TO_ROS = np.array([[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]])
 
@@ -125,7 +125,7 @@ def test_axes_limits_and_circular_seats(name):
     np.testing.assert_allclose(frame[:3, :3] @ vector(joint.find('axis').get('xyz')),
                                [0, -sign, 0], atol=1e-10)
     limit = {k: float(v) for k, v in joint.find('limit').attrib.items()}
-    assert limit == {'lower': -.05, 'upper': .05, 'effort': .5, 'velocity': .5}
+    assert limit == {'lower': -.05, 'upper': .05, 'effort': .5, 'velocity': .1}
     # The joint line must pass through the actual 5 mm circular seat in the STL.
     points = vertices(LINKS[child])
     radii = np.linalg.norm(points[:, :2] - [x, -.0255], axis=1)
